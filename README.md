@@ -1,5 +1,8 @@
 Git commands:
 
+(Cloning Repo)
+  -  git clone https://github.com/ginoomapayapa/databasue.git
+
 (Pull Request) - gawin niyo to before mag edit ng file
   -  git fetch
   -  git pull
