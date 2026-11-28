@@ -6,5 +6,5 @@ Git commands:
 
 (Push Request)
   -  git add .
-  -  git commit "Message"
+  -  git commit -m "Message"
   -  git push origin main
