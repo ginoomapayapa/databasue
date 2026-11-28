@@ -2,7 +2,7 @@ Git commands:
 
 (Cloning Repo)
   -  cd "Location ng folder kung san niyo gusto ilagay repo"
-  -  git clone https:/github.com/ginoomapayapa/databasue.git
+  -  git clone https://github.com/ginoomapayapa/databasue.git
 
 (Pull Request) - gawin niyo to before mag edit ng file
   -  cd "Location ng cloned na repo"
