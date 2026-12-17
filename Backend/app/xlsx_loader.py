@@ -186,4 +186,21 @@ def load_reference_codes_from_xlsx() -> None:
                         for r in collection_rows
                     ],
                 )
+
+            # Seed ItemCollection codes present in the full CSV but omitted from the Excel dictionary
+            cur.executemany(
+                """
+                INSERT INTO item_collection_codes (
+                    code, description, included_in_inventory,
+                    format_group, format_subgroup,
+                    category_group, category_subgroup, age_group
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (code) DO NOTHING
+                """,
+                [
+                    ("cadoc", "CA-Government Documents", True, "Print", "Book", "Nonfiction", None, "Adult"),
+                    ("cadocr", "CA-Government Documents - Ref", True, "Print", "Book", "Reference", None, "Adult"),
+                    ("camapa", "CA-Maps / Atlases", True, "Print", "Book", "Nonfiction", None, "Adult"),
+                ],
+            )
         conn.commit()

@@ -487,7 +487,7 @@ def _run_import_job(
                                 WHEN NULLIF(s.item_count, '') IS NOT NULL AND s.item_count !~ '^-?[0-9]+$'
                                     THEN 'Invalid ItemCount (non-integer)'
                                 WHEN NULLIF(s.report_date, '') IS NOT NULL
-                                     AND s.report_date !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+                                     AND s.report_date !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?)?$'
                                      AND s.report_date !~ '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}'
                                     THEN 'Unrecognized ReportDate format'
                                 ELSE 'Validation error'
@@ -499,7 +499,7 @@ def _run_import_job(
                             OR (NULLIF(s.item_count, '') IS NOT NULL AND s.item_count !~ '^-?[0-9]+$')
                             OR (
                                 NULLIF(s.report_date, '') IS NOT NULL
-                                AND s.report_date !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+                                AND s.report_date !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?)?$'
                                 AND s.report_date !~ '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}'
                             )
                           )
@@ -538,8 +538,8 @@ def _run_import_job(
                         LEFT(NULLIF(s.item_location, ''), 32),
                         CASE
                             WHEN NULLIF(s.report_date, '') IS NULL THEN NULL
-                            WHEN s.report_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
-                                THEN s.report_date::date
+                            WHEN s.report_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?)?$'
+                                THEN left(s.report_date, 10)::date
                             WHEN s.report_date ~ '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}'
                                 THEN to_date(split_part(s.report_date, ' ', 1), 'MM/DD/YYYY')
                             ELSE NULL
@@ -551,7 +551,7 @@ def _run_import_job(
                       AND (NULLIF(s.item_count, '') IS NULL OR s.item_count ~ '^-?[0-9]+$')
                       AND (
                           NULLIF(s.report_date, '') IS NULL
-                          OR s.report_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+                          OR s.report_date ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}:[0-9]{2}([.][0-9]+)?)?$'
                           OR s.report_date ~ '^[0-9]{1,2}/[0-9]{1,2}/[0-9]{4}'
                       )
                 """

@@ -26,7 +26,7 @@ This guide walks through setting up **Docker**, **PostgreSQL**, the **FastAPI ba
    - During installation, keep **Use WSL 2 instead of Hyper-V** checked.
    - Restart your laptop if prompted, then open **Docker Desktop** and wait until the bottom-left status indicator shows **Engine running**.
 2. **Verify Free Disk Space:**
-   - If you plan to load the full ~5 GB Seattle Library CSV dataset + PostgreSQL table + WAL + Phase 5 indexes, ensure at least **25–30 GB of free SSD/NVMe space** on the drive hosting Docker Desktop's WSL 2 virtual disk.
+   - If you plan to load the full ~11 GB cleaned Seattle Library CSV dataset (`library-collection-inventory-cleaned.csv`) + PostgreSQL table + WAL + Phase 5 indexes, ensure at least **50–65 GB of free SSD/NVMe space** on the drive hosting Docker Desktop's WSL 2 virtual disk.
 3. **Verify Docker in PowerShell:**
    ```powershell
    docker --version
