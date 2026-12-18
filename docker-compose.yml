@@ -1,0 +1,132 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: libra-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-libra}
+      POSTGRES_USER: ${POSTGRES_USER:-libra}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-libra_dev_password}
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_preload_libraries=pg_stat_statements"
+      - "-c"
+      - "pg_stat_statements.track=all"
+    ports:
+      # Bound to loopback ONLY so ordinary LAN clients cannot connect directly
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - libra_pgdata:/var/lib/postgresql/data
+      - ./Database/init:/docker-entrypoint-initdb.d:ro
+      - ./data/backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-libra} -d ${POSTGRES_DB:-libra}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - libra_internal
+
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.22.1-p0
+    container_name: libra-pgbouncer
+    profiles: ["pooling"]
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER:-libra}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-libra_dev_password}
+      DB_NAME: ${POSTGRES_DB:-libra}
+      POOL_MODE: ${PGBOUNCER_POOL_MODE:-transaction}
+      MAX_CLIENT_CONN: ${PGBOUNCER_MAX_CLIENT_CONN:-100}
+      DEFAULT_POOL_SIZE: ${PGBOUNCER_DEFAULT_POOL_SIZE:-20}
+      AUTH_TYPE: scram-sha-256
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - libra_internal
+
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    container_name: libra-backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://libra:libra_dev_password@postgres:5432/libra}
+      CSV_STAGING_DIR: /data/staging
+      CODES_XLSX_PATH: /app/dataset_sample/CollectionInventory_Codes_EXCLUDED_INCLUDED.xlsx
+      SCHEMA_SQL_PATH: /app/db_init/01_schema.sql
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret-in-env}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-libra-admin-local}
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+    volumes:
+      - libra_csv_staging:/data/staging
+      - ./Dataset Sample:/app/dataset_sample:ro
+      - ./Database/init:/app/db_init:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - libra_internal
+
+  frontend:
+    build:
+      context: ./Website
+      dockerfile: Dockerfile
+    container_name: libra-frontend
+    restart: unless-stopped
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8000
+    ports:
+      # Primary LAN application entry point
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - libra_internal
+
+  pgadmin:
+    image: dpage/pgadmin4:8.14
+    container_name: libra-pgadmin
+    profiles: ["admin"]
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@libra.local}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-libra_pgadmin_local}
+    ports:
+      # Bound to loopback ONLY on Computer 1
+      - "127.0.0.1:5050:80"
+    volumes:
+      - libra_pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - libra_internal
+
+networks:
+  libra_internal:
+    driver: bridge
+
+volumes:
+  libra_pgdata:
+  libra_csv_staging:
+  libra_pgadmin_data:
