@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+:root {
+  --libra-maroon: #7b1113;
+  --libra-maroon-dark: #5c0c0e;
+  --libra-gold: #c69214;
+  --libra-gold-soft: #fdf6e3;
+  --libra-bg: #f8f7f4;
+  --libra-surface: #ffffff;
+  --libra-border: #e2e0d8;
+  --libra-text: #1e293b;
+  --libra-muted: #5b6472;
+}
+
+body {
+  background-color: var(--libra-bg);
+  color: var(--libra-text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.font-serif-academic {
+  font-family: Georgia, "Times New Roman", Times, serif;
+}
